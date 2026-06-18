@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Business Elite V32 - PREMIUM</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #05080f; --card: #121826; --primary: #38bdf8;
+            --entry: #10b981; --exit: #f43f5e; --text: #ffffff;
+            --pro: #fbbf24; --lucro: #a855f7; --reserva: #ec4899; --pending: #64748b;
+        }
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 15px; padding-bottom: 100px; }
+        
+        .brand { font-size: 1.2rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .main-card { background: linear-gradient(145deg, #1e293b, #0f172a); padding: 25px; border-radius: 28px; text-align: center; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 15px; }
+
+        .grid-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        .stat-card { background: var(--card); padding: 14px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; justify-content: center; }
+        .stat-card small { font-size: 0.55rem; color: var(--pending); font-weight: 700; text-transform: uppercase; margin-bottom: 2px; }
+        .stat-card div { font-size: 1rem; font-weight: 800; }
+        
+        .btn { border: none; padding: 16px; border-radius: 18px; font-weight: 700; cursor: pointer; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.1s; width: 100%; }
+        .btn:active { transform: scale(0.98); }
+        .btn-pro { background: var(--pro); color: #000; }
+        .btn-lucro { background: var(--lucro); color: #fff; }
+        .btn-reserva { background: var(--reserva); color: #fff; }
+        .btn-primary { background: var(--primary); color: #000; }
+
+        .input-group { background: var(--card); padding: 20px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.05); margin-top: 10px; }
+        input, select, textarea { background: #1c2536; border: 1px solid #2d3748; color: white; padding: 14px; border-radius: 14px; width: 100%; margin-bottom: 10px; outline: none; font-size: 0.9rem; font-family: inherit; }
+
+        #tipo[data-tipo="entrada"] { border: 2px solid var(--entry); color: var(--entry); font-weight: 800; }
+        #tipo[data-tipo="saida"] { border: 2px solid var(--exit); color: var(--exit); font-weight: 800; }
+
+        #modal-delete { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1100; align-items: center; justify-content: center; padding: 20px; }
+        .delete-box { background: var(--card); color: #fff; padding: 30px; border-radius: 28px; width: 100%; max-width: 350px; text-align: center; border: 1px solid var(--exit); }
+
+        #modal-sys { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(8px); }
+        .modal-box { background: var(--card); border: 1px solid var(--primary); padding: 25px; border-radius: 30px; width: 100%; max-width: 400px; max-height: 85vh; overflow-y: auto; position: relative; }
+
+        .nav-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(18, 24, 38, 0.95); backdrop-filter: blur(15px); display: flex; justify-content: space-around; padding: 15px 5px; border-top: 1px solid rgba(255,255,255,0.08); z-index: 100; }
+        .nav-item { background: none; border: none; color: var(--pending); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.65rem; font-weight: 700; flex: 1; }
+        .nav-item.active { color: var(--primary); }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .history-item { background: var(--card); padding: 16px; border-radius: 20px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.03); }
+        .btn-confirm-mini { background: var(--entry); color: white; border: none; border-radius: 6px; padding: 4px 8px; font-size: 10px; font-weight: 800; cursor: pointer; margin-top: 8px; }
+        
+        .item-servico { display: flex; justify-content: space-between; align-items: center; background: #1c2536; padding: 10px 15px; border-radius: 12px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.05); }
+
+        /* BOTOES FLUTUANTES */
+        .fab-lancar { position: fixed; bottom: 85px; right: 20px; width: 56px; height: 56px; background: var(--primary); color: #05080f; border-radius: 50px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 24px rgba(56, 189, 248, 0.3); z-index: 999; cursor: pointer; transition: 0.2s; }
+        .fab-lancar:active { transform: scale(0.92); }
+
+        .fab-filtros { position: fixed; bottom: 85px; left: 20px; width: 56px; height: 56px; background: #2d3748; color: #fff; border-radius: 50px; display: none; align-items: center; justify-content: center; box-shadow: 0 6px 24px rgba(0,0,0,0.3); z-index: 999; cursor: pointer; transition: 0.2s; }
+        .fab-filtros.active { display: flex; }
+        .fab-filtros:active { transform: scale(0.92); }
+
+        .fab-clientes { position: fixed; bottom: 85px; left: 20px; width: 56px; height: 56px; background: var(--primary); color: #05080f; border-radius: 50px; display: none; align-items: center; justify-content: center; box-shadow: 0 6px 24px rgba(56, 189, 248, 0.3); z-index: 999; cursor: pointer; transition: 0.2s; }
+        .fab-clientes.active { display: flex; }
+        .fab-clientes:active { transform: scale(0.92); }
+
+        /* OVERLAYS FLUTUANTES */
+        .overlay-full { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 8, 15, 0.95); backdrop-filter: blur(10px); z-index: 1050; align-items: center; justify-content: center; padding: 20px; }
+        .overlay-full.active { display: flex; }
+        .floating-container { background: var(--card); border: 1px solid rgba(255,255,255,0.08); padding: 20px; border-radius: 28px; width: 100%; max-width: 400px; max-height: 85vh; overflow-y: auto; }
+
+        .menu-filtros-box { background: var(--card); border: 1px solid rgba(255,255,255,0.08); padding: 20px; border-radius: 28px; width: 100%; max-width: 300px; }
+        .filtro-item { padding: 14px; border-radius: 14px; background: rgba(255,255,255,0.03); margin-bottom: 8px; font-weight: 700; font-size: 0.8rem; text-align: center; cursor: pointer; transition: 0.1s; border: 1px solid rgba(255,255,255,0.05); }
+        .filtro-item.active { background: var(--primary); color: #000; border-color: var(--primary); }
+
+        /* LISTA PERSONALIZADA PARA SELEÇÃO */
+        .custom-select-list { background: #1c2536; border: 1px solid #2d3748; border-radius: 14px; max-height: 150px; overflow-y: auto; margin-bottom: 10px; }
+        .custom-select-item { padding: 12px 15px; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; font-size: 0.85rem; }
+        .custom-select-item:last-child { border-bottom: none; }
+        .custom-select-item:active { background: rgba(56, 189, 248, 0.1); }
+        .custom-select-item b { color: var(--primary); }
+
+        /* Ajuste para listas grandes de select */
+        select { height: 48px !important; }
+    </style>
+</head>
+<body>
+
+<!-- Overlay Lançamento -->
+<div id="overlay-lancamento" class="overlay-full">
+    <div class="floating-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3 style="margin: 0; font-weight: 800; color: var(--primary); font-size: 1.1rem; letter-spacing: -0.5px;">NOVO LANÇAMENTO</h3>
+            <div onclick="fecharFormFlutuante()" style="cursor: pointer; opacity: 0.6; display: flex; align-items: center;"><i data-lucide="x" size="22"></i></div>
+        </div>
+        <div class="input-group" style="padding: 0; border: none; background: transparent; margin-top: 0;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <select id="tipo" onchange="mudarCorTipo(this); atualizarCategorias()" data-tipo="entrada">
+                    <option value="entrada">ENTRADA (+)</option>
+                    <option value="saida">SAÍDA (-)</option>
+                </select>
+                <select id="status"><option value="pago">Confirmado</option><option value="pendente">Pendente</option></select>
+            </div>
+            <select id="categoria_lan" onchange="toggleSelecaoDinamica()"></select>
+            
+            <!-- Lista Personalizada de Serviços -->
+            <div id="area-selecao-servico" style="display:none">
+                <small style="color:var(--pending); font-weight:700; margin-bottom:5px; display:block">SELECIONE O SERVIÇO:</small>
+                <div id="custom-lista-servicos" class="custom-select-list"></div>
+            </div>
+
+            <!-- Lista Personalizada de Produtos -->
+            <div id="area-selecao-produto" style="display:none">
+                <small style="color:var(--pending); font-weight:700; margin-bottom:5px; display:block">SELECIONE O PRODUTO:</small>
+                <div id="custom-lista-produtos" class="custom-select-list"></div>
+            </div>
+
+            <input type="text" id="desc" placeholder="Descrição (Ex: Corte do João)">
+            <input type="date" id="data_lancamento" style="color:var(--primary)">
+            <input type="number" id="valor" placeholder="Valor R$">
+            <select id="forma_pgto" onchange="toggleCartao()"><option value="Pix">Pix</option><option value="Dinheiro">Dinheiro</option><option value="Cartão">Cartão</option></select>
+            <div id="area-cartao" style="display:none">
+                <select id="quem_paga_taxa"><option value="cliente">Repassar Taxa</option><option value="eu">Eu pago a taxa</option></select>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <select id="bandeira"><option value="visa_master">Visa/Master</option><option value="elo_amex">Elo/Amex</option></select>
+                    <select id="parcelas"><option value="0">Débito</option><option value="1">1x</option><option value="2">2x</option><option value="6">6x</option><option value="12">12x</option></select>
+                </div>
+            </div>
+            <select id="select_cliente"><option value="">Vincular Cliente</option></select>
+            <button class="btn btn-primary" onclick="lancar()" style="margin-top: 5px;">Lançar no Caixa</button>
+        </div>
+    </div>
+</div>
+
+<!-- Overlay Filtros -->
+<div id="overlay-filtros" class="overlay-full" onclick="fecharFiltros()">
+    <div class="menu-filtros-box" onclick="event.stopPropagation()">
+        <h3 style="margin: 0 0 15px 0; font-weight: 800; color: var(--primary); font-size: 1rem; text-align: center;">FILTRAR HISTÓRICO</h3>
+        <div id="lista-filtros-opcoes">
+            <div class="filtro-item active" onclick="setFiltro('todos')">TODOS</div>
+            <div class="filtro-item" onclick="setFiltro('recebidos')">RECEBIDOS</div>
+            <div class="filtro-item" onclick="setFiltro('a_receber')">A RECEBER</div>
+            <div class="filtro-item" onclick="setFiltro('a_pagar')">A PAGAR</div>
+            <div class="filtro-item" onclick="setFiltro('pagos')">PAGOS</div>
+            <div class="filtro-item" onclick="setFiltro('retiradas')">RETIRADAS</div>
+            <div class="filtro-item" onclick="setFiltro('fechamento')">FECHAMENTO</div>
+        </div>
+        <button class="btn" style="margin-top: 15px; background: #2d3748; color: #fff;" onclick="fecharFiltros()">FECHAR</button>
+    </div>
+</div>
+
+<!-- Overlay Lista de Clientes -->
+<div id="overlay-lista-clientes" class="overlay-full">
+    <div class="floating-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3 style="margin: 0; font-weight: 800; color: var(--primary); font-size: 1.1rem; letter-spacing: -0.5px;">CLIENTES CADASTRADOS</h3>
+            <div onclick="fecharListaClientes()" style="cursor: pointer; opacity: 0.6; display: flex; align-items: center;"><i data-lucide="x" size="22"></i></div>
+        </div>
+        <div id="lista-clientes-modal"></div>
+        <button class="btn" style="margin-top: 15px; background: #2d3748; color: #fff;" onclick="fecharListaClientes()">VOLTAR AO CADASTRO</button>
+    </div>
+</div>
+
+<div id="modal-delete">
+    <div class="delete-box">
+        <i data-lucide="alert-triangle" size="40" color="var(--exit)" style="margin-bottom: 10px;"></i>
+        <h3 id="del-title">ATENÇÃO!</h3>
+        <p id="del-text">Deseja realmente apagar este item?</p>
+        <div style="display:flex; gap:10px">
+            <button class="btn" style="background:#2d3748; color:#fff" onclick="fecharDelete()">CANCELAR</button>
+            <button class="btn" style="background:var(--exit); color:#fff" id="confirm-del-btn">CONFIRMAR</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-sys">
+    <div class="modal-box">
+        <h3 id="modal-title" style="margin-top:0; color:var(--primary)">Ação</h3>
+        <div id="modal-content-area"></div>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:25px" id="modal-footer">
+            <button class="btn btn-primary" id="btn-confirmar-modal">CONFIRMAR</button>
+            <button class="btn" style="background:#2d3748; color:white" onclick="fecharModal()">VOLTAR AO APP</button>
+        </div>
+    </div>
+</div>
+
+<div id="caixa" class="section active">
+    <div class="fab-lancar" onclick="abrirFormFlutuante()"><i data-lucide="plus" size="28"></i></div>
+    <div class="brand"><span>BUSINESS <span style="color:var(--primary)">ELITE</span></span><i data-lucide="shield-check" size="20" color="var(--primary)"></i></div>
+    <div class="main-card"><small style="color: var(--pending); font-weight: 700;">SALDO TOTAL EM CAIXA</small><div style="font-size: 2.2rem; font-weight: 800; margin: 5px 0;" id="saldo-caixa">R$ 0,00</div></div>
+    <div class="grid-stats">
+        <div class="stat-card" style="border-left: 3px solid var(--entry);"><small>Faturamento</small><div id="v-fat-h">R$ 0,00</div></div>
+        <div class="stat-card" style="border-left: 3px solid var(--primary);"><small>Lucro Líquido</small><div id="v-luc-h">R$ 0,00</div></div>
+    </div>
+    <div class="grid-stats">
+        <div class="stat-card"><small>A Receber</small><div id="v-rec-h" style="color:var(--primary)">R$ 0,00</div></div>
+        <div class="stat-card"><small>A Pagar</small><div id="v-pag-h" style="color:var(--exit)">R$ 0,00</div></div>
+    </div>
+    <div class="grid-stats">
+        <div class="stat-card"><small>Empresa</small><div id="v-emp-h" style="color:#fff">R$ 0,00</div></div>
+        <div class="stat-card"><small>Reserva</small><div id="v-res-h" style="color:var(--reserva)">R$ 0,00</div></div>
+    </div>
+    <div class="stat-card" style="margin-bottom:10px; border-left:4px solid var(--pro); padding: 12px 16px;"><small>Pró-Labore Disponível</small><div id="v-pro-h" style="font-size:1.3rem; color:var(--pro)">R$ 0,00</div></div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 15px;">
+        <button class="btn btn-pro" onclick="abrirModalSaque('pro')">SACAR P.L</button>
+        <button class="btn btn-lucro" onclick="abrirModalSaque('lucro')">SACAR LUCRO</button>
+        <button class="btn btn-reserva" onclick="abrirModalSaque('reserva')">RESERVA</button>
+    </div>
+</div>
+
+<div id="relatorios" class="section">
+    <div class="fab-filtros" id="fab-filtros" onclick="abrirFiltros()"><i data-lucide="filter" size="24"></i></div>
+    <h2 style="font-weight:800; margin: 0 0 15px 0;">Relatórios</h2>
+    <div class="input-group"><button class="btn btn-primary" onclick="abrirModalFechamento()">GERAR FECHAMENTO DO MÊS</button></div>
+    <div id="lista-caixa" style="margin-top: 20px;"></div>
+</div>
+
+<div id="clientes" class="section">
+    <div class="fab-clientes" id="fab-clientes" onclick="abrirListaClientes()"><i data-lucide="users" size="24"></i></div>
+    <h2 style="font-weight:800">Clientes</h2>
+    <div class="input-group">
+        <input type="text" id="c_nome" placeholder="Nome Completo">
+        <input type="text" id="c_cpf_cnpj" placeholder="CPF ou CNPJ">
+        <input type="text" id="c_tel" placeholder="WhatsApp">
+        <input type="text" id="c_end" placeholder="Endereço Completo">
+        <input type="date" id="c_nasc">
+        <textarea id="c_obs" placeholder="Observações e Preferências"></textarea>
+        <button class="btn btn-primary" onclick="addCliente()">Cadastrar Cliente</button>
+    </div>
+</div>
+
+<div id="config" class="section">
+    <h2 style="font-weight:800">Configurações %</h2>
+    <div class="input-group">
+        <label><small>EMPRESA %</small></label><input type="number" id="cfg-emp">
+        <label><small>PRO-LABORE %</small></label><input type="number" id="cfg-don">
+        <label><small>RESERVA %</small></label><input type="number" id="cfg-res">
+        <button class="btn btn-primary" onclick="salvarCfg()">Salvar Ajustes</button>
+    </div>
+    <h2 style="font-weight:800; margin-top:30px;">Gerenciar Serviços</h2>
+    <div class="input-group">
+        <input type="text" id="s_nome" placeholder="Nome do Serviço"><input type="number" id="s_valor" placeholder="Valor R$">
+        <button class="btn btn-primary" onclick="salvarServico()">Salvar Serviço Novo</button>
+        <div id="lista-servicos-config" style="margin-top:15px;"></div>
+    </div>
+    <h2 style="font-weight:800; margin-top:30px;">Gerenciar Produtos</h2>
+    <div class="input-group">
+        <input type="text" id="p_nome" placeholder="Nome do Produto"><input type="number" id="p_valor" placeholder="Valor R$">
+        <button class="btn btn-primary" onclick="salvarProduto()">Salvar Produto Novo</button>
+        <div id="lista-produtos-config" style="margin-top:15px;"></div>
+    </div>
+</div>
+
+<div class="nav-bar">
+    <button class="nav-item active" onclick="tab('caixa', this)"><i data-lucide="layout-grid"></i><span>Painel</span></button>
+    <button class="nav-item" onclick="tab('relatorios', this)"><i data-lucide="bar-chart-3"></i><span>Relatos</span></button>
+    <button class="nav-item" onclick="tab('clientes', this)"><i data-lucide="users"></i><span>Clientes</span></button>
+    <button class="nav-item" onclick="tab('config', this)"><i data-lucide="sliders"></i><span>Ajustes</span></button>
+</div>
+
+<script>
+    const taxas = { visa_master: [1.37, 3.15, 5.39, 6.12, 6.85, 7.57, 8.28, 8.99, 9.69, 10.38, 11.06, 11.74, 12.40], elo_amex: [2.58, 4.91, 6.47, 7.20, 7.92, 8.63, 9.33, 10.03, 10.72, 11.41, 12.08, 12.75, 13.41] };
+    let app = JSON.parse(localStorage.getItem('biz_v32_pro_full')) || { caixa: [], clientes: [], config: { emp: 50, don: 30, res: 20 }, servicos: [], produtos: [], fechamentos: [] };
+    if (!app.servicos) app.servicos = []; if (!app.produtos) app.produtos = []; if (!app.fechamentos) app.fechamentos = [];
+    let filtroAtual = 'todos';
+    document.getElementById('data_lancamento').valueAsDate = new Date();
+
+    function abrirFormFlutuante() { document.getElementById('overlay-lancamento').classList.add('active'); renderCustomLists(); }
+    function fecharFormFlutuante() { document.getElementById('overlay-lancamento').classList.remove('active'); }
+    function abrirFiltros() { document.getElementById('overlay-filtros').classList.add('active'); }
+    function fecharFiltros() { document.getElementById('overlay-filtros').classList.remove('active'); }
+    function abrirListaClientes() { document.getElementById('overlay-lista-clientes').classList.add('active'); render(); }
+    function fecharListaClientes() { document.getElementById('overlay-lista-clientes').classList.remove('active'); }
+
+    function atualizarCategorias() {
+        const tipo = document.getElementById('tipo').value; const cat = document.getElementById('categoria_lan'); cat.innerHTML = '';
+        if(tipo === 'entrada') cat.innerHTML = `<option value="serviço">Corte / Barba / Serviço</option><option value="produto">Venda de Produto</option><option value="diversos">Outras Entradas</option>`;
+        else cat.innerHTML = `<option value="insumos">Produtos p/ Uso</option><option value="contas">Contas</option><option value="compras">Compra de Estoque</option><option value="manutenção">Manutenção</option><option value="diversos">Outras Saídas</option>`;
+        toggleSelecaoDinamica();
+    }
+    atualizarCategorias();
+    function mudarCorTipo(el) { el.setAttribute('data-tipo', el.value); }
+    function fecharModal() { document.getElementById('modal-sys').style.display = 'none'; }
+    function fecharDelete() { document.getElementById('modal-delete').style.display = 'none'; }
+    function fecharMesDefinitivo() {
+        document.getElementById('del-title').innerText = "ZERAR CAIXA"; document.getElementById('del-text').innerText = "Isso salvará o fechamento e apagará o histórico atual. Tem certeza?";
+        document.getElementById('modal-delete').style.display = 'flex';
+        document.getElementById('confirm-del-btn').onclick = () => {
+            const s = calcular(); app.fechamentos.unshift({ id: Date.now(), data: new Date().toISOString(), desc: "FECHAMENTO MENSAL", fat: s.fat, sai: s.sai, lucro: s.fat - s.sai, tipo: 'fechamento' });
+            app.caixa = []; salvar(); fecharDelete(); fecharModal();
+        };
+    }
+    function abrirModalSaque(tipo) {
+        const s = calcular(); const m = document.getElementById('modal-sys'); const btn = document.getElementById('btn-confirmar-modal'); const content = document.getElementById('modal-content-area');
+        let disponivel = tipo === 'pro' ? s.proLabore : (tipo === 'lucro' ? (s.fat - s.sai - s.saqueLucroTotal) : s.reserva);
+        document.getElementById('modal-title').innerText = "Realizar Saque de " + tipo.toUpperCase();
+        content.innerHTML = `<div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 20px; margin-bottom:15px"><small style="color:var(--pending)">DISPONÍVEL</small><div style="font-size:1.5rem; font-weight:800; color:var(--pro)">${fmt(disponivel)}</div></div><input type="number" id="m-val" placeholder="Quanto deseja sacar?">`;
+        btn.innerText = "CONFIRMAR SAQUE"; btn.style.display = 'block'; m.style.display = 'flex';
+        btn.onclick = () => { let v = parseFloat(document.getElementById('m-val').value); if(v > 0) { app.caixa.unshift({id: Date.now(), data: new Date().toISOString(), desc: "SAQUE "+tipo.toUpperCase(), valor: v, tipo: 'saque_'+tipo, status: 'pago', forma: 'Dinheiro', categoria: 'Saque'}); salvar(); fecharModal(); } };
+    }
+    function abrirModalFechamento() {
+        const s = calcular(); const m = document.getElementById('modal-sys'); const content = document.getElementById('modal-content-area'); const btnConf = document.getElementById('btn-confirmar-modal');
+        document.getElementById('modal-title').innerText = "Resumo do Mês"; btnConf.style.display = 'none'; 
+        content.innerHTML = `<div style="font-size:0.95rem; line-height:1.6; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 15px;"><p><b>Faturamento:</b> <span style="color:var(--entry)">${fmt(s.fat)}</span></p><p><b>Lucro:</b> <span style="color:var(--primary)">${fmt(s.fat - s.sai)}</span></p><p><b>Despesas:</b> <span style="color:var(--exit)">${fmt(s.sai)}</span></p><hr style="opacity:0.1; margin: 10px 0;"><p><b>Pró-Labore:</b> ${fmt(s.proLabore)}</p><p><b>Lucro Líquido Final:</b> ${fmt(s.fat - s.sai - s.saqueLucroTotal)}</p><p><b>Reserva:</b> ${fmt(s.reserva)}</p><hr style="opacity:0.1; margin: 10px 0;"><p><b>Pote Empresa:</b> ${fmt(s.emp)}</p></div><button class="btn" style="margin-top:20px; background: var(--exit); color: white;" onclick="fecharMesDefinitivo()">FECHAR MÊS E SALVAR</button>`;
+        m.style.display = 'flex';
+    }
+    function toggleCartao(){ document.getElementById('area-cartao').style.display = document.getElementById('forma_pgto').value==='Cartão'?'block':'none'; }
+    function lancar(){
+        let vR = parseFloat(document.getElementById('valor').value); if(!vR) return;
+        let vF = vR; if(document.getElementById('forma_pgto').value==='Cartão' && document.getElementById('tipo').value==='entrada'){ const t = taxas[document.getElementById('bandeira').value][parseInt(document.getElementById('parcelas').value)]; if(document.getElementById('quem_paga_taxa').value==='eu') vF = vR*(1-(t/100)); }
+        app.caixa.unshift({id:Date.now(), data: document.getElementById('data_lancamento').value || new Date().toISOString(), desc:document.getElementById('desc').value||"Lançamento", categoria:document.getElementById('categoria_lan').value, valor:vF, tipo:document.getElementById('tipo').value, status:document.getElementById('status').value, forma:document.getElementById('forma_pgto').value});
+        document.getElementById('valor').value=''; document.getElementById('desc').value=''; salvar(); fecharFormFlutuante();
+    }
+    function calcular(){
+        let t = { emp:0, proLabore:0, reserva:0, fat:0, sai:0, aRec:0, aPag:0, saqueLucroTotal:0, saqueProTotal:0, saqueResTotal:0 };
+        app.caixa.forEach(i => {
+            if(i.status==='pago'){
+                if(i.tipo==='entrada'){ t.fat+=i.valor; t.emp+=i.valor*(app.config.emp/100); t.proLabore+=i.valor*(app.config.don/100); t.reserva+=i.valor*(app.config.res/100); }
+                else if(i.tipo==='saida'){ t.sai+=i.valor; t.emp-=i.valor; }
+                else if(i.tipo==='saque_pro') { t.proLabore-=i.valor; t.saqueProTotal+=i.valor; }
+                else if(i.tipo==='saque_reserva') { t.reserva-=i.valor; t.saqueResTotal+=i.valor; }
+                else if(i.tipo==='saque_lucro') { t.saqueLucroTotal += i.valor; } 
+            } else { if(i.tipo==='entrada') t.aRec+=i.valor; else t.aPag+=i.valor; }
+        });
+        return t;
+    }
+    function setFiltro(f) { filtroAtual = f; document.querySelectorAll('.filtro-item').forEach(b => b.classList.remove('active')); const nomes = ['todos', 'recebidos', 'a_receber', 'a_pagar', 'pagos', 'retiradas', 'fechamento']; document.querySelectorAll('.filtro-item')[nomes.indexOf(f)].classList.add('active'); fecharFiltros(); render(); }
+    function confirmarPagamento(id) { const index = app.caixa.findIndex(i => i.id === id); if(index !== -1) { app.caixa[index].status = 'pago'; salvar(); } }
+    
+    function renderCustomLists() {
+        const lServ = document.getElementById('custom-lista-servicos');
+        lServ.innerHTML = '';
+        app.servicos.forEach(s => {
+            lServ.innerHTML += `<div class="custom-select-item" onclick="selecionarItemAuto('${s.nome}', ${s.valor})"><b>${s.nome}</b> - ${fmt(s.valor)}</div>`;
+        });
+        const lProd = document.getElementById('custom-lista-produtos');
+        lProd.innerHTML = '';
+        app.produtos.forEach(p => {
+            lProd.innerHTML += `<div class="custom-select-item" onclick="selecionarItemAuto('${p.nome}', ${p.valor}, true)"><b>${p.nome}</b> - ${fmt(p.valor)}</div>`;
+        });
+    }
+
+    function selecionarItemAuto(nome, valor, isProduto = false) {
+        document.getElementById('valor').value = valor;
+        document.getElementById('desc').value = isProduto ? "Venda: " + nome : nome;
+    }
+
+    function render(){
+        const s = calcular(); document.getElementById('saldo-caixa').innerText = fmt(s.emp+s.proLabore+s.reserva);
+        document.getElementById('v-fat-h').innerText = fmt(s.fat); document.getElementById('v-luc-h').innerText = fmt(s.fat - s.sai - s.saqueLucroTotal);
+        document.getElementById('v-rec-h').innerText = fmt(s.aRec); document.getElementById('v-pag-h').innerText = fmt(s.aPag);
+        document.getElementById('v-emp-h').innerText = fmt(s.emp); document.getElementById('v-pro-h').innerText = fmt(s.proLabore); document.getElementById('v-res-h').innerText = fmt(s.reserva);
+        const lC = document.getElementById('lista-caixa'); lC.innerHTML = '';
+        if(filtroAtual === 'fechamento') { app.fechamentos.forEach(f => { lC.innerHTML += `<div class="history-item" style="border-left: 4px solid var(--primary)"><div style="display:flex; justify-content:space-between"><div><b>${f.desc}</b><br><small>${new Date(f.data).toLocaleDateString()}</small></div><div style="text-align:right; color:var(--primary); font-weight:800">${fmt(f.lucro)}<br><small onclick="abrirDelete(${f.id},'fechamento')" style="color:var(--exit); cursor:pointer;">EXCLUIR</small></div></div></div>`; }); }
+        else {
+            const listaFiltrada = app.caixa.filter(i => { if(filtroAtual === 'todos') return true; if(filtroAtual === 'recebidos') return i.tipo === 'entrada' && i.status === 'pago'; if(filtroAtual === 'a_receber') return i.tipo === 'entrada' && i.status === 'pendente'; if(filtroAtual === 'a_pagar') return i.tipo === 'saida' && i.status === 'pendente'; if(filtroAtual === 'pagos') return i.tipo === 'saida' && i.status === 'pago'; if(filtroAtual === 'retiradas') return i.tipo.includes('saque'); return true; });
+            listaFiltrada.forEach(i => { let cor = i.tipo==='entrada'?'var(--entry)':'var(--exit)'; if(i.tipo.includes('saque')) cor = 'var(--pro)'; let btnConf = i.status === 'pendente' ? `<br><button class="btn-confirm-mini" onclick="confirmarPagamento(${i.id})">CONFIRMAR</button>` : ''; lC.innerHTML += `<div class="history-item"><div style="display:flex; justify-content:space-between"><div><b>${i.desc}</b><br><small>${i.data.includes('T')?new Date(i.data).toLocaleDateString():i.data.split('-').reverse().join('/')}</small>${btnConf}</div><div style="text-align:right; color:${cor}; font-weight:800">${fmt(i.valor)}<br><small onclick="abrirEditarLancamento(${i.id})" style="color:var(--primary); cursor:pointer;">EDITAR</small> <small onclick="abrirDelete(${i.id},'caixa')" style="color:var(--exit); cursor:pointer;">EXCLUIR</small></div></div></div>`; });
+        }
+        const lCli = document.getElementById('lista-clientes-modal'); lCli.innerHTML = '';
+        app.clientes.forEach(c => { lCli.innerHTML += `<div class="history-item"><div style="display:flex; justify-content:space-between; align-items:center;"><div><b>${c.nome}</b><br><small>WhatsApp: ${c.tel}</small></div><div style="display:flex; gap:10px;"><small onclick="abrirEditarCliente(${c.id})" style="color:var(--primary); cursor:pointer;">EDITAR</small><small onclick="abrirDelete(${c.id},'cliente')" style="color:var(--exit); cursor:pointer;">REMOVER</small></div></div></div>`; });
+        const sel = document.getElementById('select_cliente'); sel.innerHTML = '<option value="">Vincular Cliente</option>'; app.clientes.forEach(c => sel.innerHTML += `<option value="${c.nome}">${c.nome}</option>`);
+        renderListaServicosConfig(); renderListaProdutosConfig(); lucide.createIcons();
+    }
+    function tab(id, btn){ 
+        document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); 
+        document.getElementById(id).classList.add('active'); btn.classList.add('active'); 
+        document.getElementById('fab-filtros').style.display = id==='relatorios'?'flex':'none';
+        document.getElementById('fab-clientes').style.display = id==='clientes'?'flex':'none';
+        render(); 
+    }
+    function salvar(){ localStorage.setItem('biz_v32_pro_full', JSON.stringify(app)); render(); }
+    function fmt(v){ return v.toLocaleString('pt-br',{style:'currency',currency:'BRL'}); }
+    function salvarCfg(){ app.config = {emp:Number(document.getElementById('cfg-emp').value), don:Number(document.getElementById('cfg-don').value), res:Number(document.getElementById('cfg-res').value)}; salvar(); fecharModal(); }
+    function salvarServico() { const nome = document.getElementById('s_nome').value; const valor = parseFloat(document.getElementById('s_valor').value); if(!nome || !valor) return; app.servicos.unshift({ id: Date.now(), nome: nome, valor: valor }); document.getElementById('s_nome').value = ''; document.getElementById('s_valor').value = ''; salvar(); }
+    function renderListaServicosConfig() { const container = document.getElementById('lista-servicos-config'); if(!container) return; container.innerHTML = ''; app.servicos.forEach(s => { container.innerHTML += `<div class="item-servico"><div><b>${s.nome}</b> - ${fmt(s.valor)}</div><div style="display:flex; gap:10px;"><small onclick="abrirEditarServico(${s.id})" style="color:var(--primary); cursor:pointer;">EDITAR</small><small onclick="abrirDelete(${s.id}, 'servico')" style="color:var(--exit); cursor:pointer;">REMOVER</small></div></div>`; }); }
+    function salvarProduto() { const nome = document.getElementById('p_nome').value; const valor = parseFloat(document.getElementById('p_valor').value); if(!nome || !valor) return; app.produtos.unshift({ id: Date.now(), nome: nome, valor: valor }); document.getElementById('p_nome').value = ''; document.getElementById('p_valor').value = ''; salvar(); }
+    function renderListaProdutosConfig() { const container = document.getElementById('lista-produtos-config'); if(!container) return; container.innerHTML = ''; app.produtos.forEach(p => { container.innerHTML += `<div class="item-servico"><div><b>${p.nome}</b> - ${fmt(p.valor)}</div><div style="display:flex; gap:10px;"><small onclick="abrirEditarProduto(${p.id})" style="color:var(--primary); cursor:pointer;">EDITAR</small><small onclick="abrirDelete(${p.id}, 'produto')" style="color:var(--exit); cursor:pointer;">REMOVER</small></div></div>`; }); }
+    function toggleSelecaoDinamica() { const cat = document.getElementById('categoria_lan').value; const tipo = document.getElementById('tipo').value; document.getElementById('area-selecao-servico').style.display = (tipo === 'entrada' && cat === 'serviço') ? 'block' : 'none'; document.getElementById('area-selecao-produto').style.display = (tipo === 'entrada' && cat === 'produto') ? 'block' : 'none'; }
+    function abrirEditarServico(id) { const srv = app.servicos.find(s => s.id === id); if(!srv) return; const m = document.getElementById('modal-sys'); const content = document.getElementById('modal-content-area'); const btnConf = document.getElementById('btn-confirmar-modal'); document.getElementById('modal-title').innerText = "Editar Serviço"; btnConf.style.display = 'block'; content.innerHTML = `<label><small>NOME</small></label><input type="text" id="edit-s-nome" value="${srv.nome}"><label><small>VALOR</small></label><input type="number" id="edit-s-valor" value="${srv.valor}">`; m.style.display = 'flex'; btnConf.onclick = () => { srv.nome = document.getElementById('edit-s-nome').value; srv.valor = parseFloat(document.getElementById('edit-s-valor').value); salvar(); fecharModal(); }; }
+    function abrirEditarProduto(id) { const prod = app.produtos.find(p => p.id === id); if(!prod) return; const m = document.getElementById('modal-sys'); const content = document.getElementById('modal-content-area'); const btnConf = document.getElementById('btn-confirmar-modal'); document.getElementById('modal-title').innerText = "Editar Produto"; btnConf.style.display = 'block'; content.innerHTML = `<label><small>NOME</small></label><input type="text" id="edit-p-nome" value="${prod.nome}"><label><small>VALOR</small></label><input type="number" id="edit-p-valor" value="${prod.valor}">`; m.style.display = 'flex'; btnConf.onclick = () => { prod.nome = document.getElementById('edit-p-nome').value; prod.valor = parseFloat(document.getElementById('edit-p-valor').value); salvar(); fecharModal(); }; }
+    function abrirEditarLancamento(id) { const item = app.caixa.find(i => i.id === id); if(!item) return; const m = document.getElementById('modal-sys'); const content = document.getElementById('modal-content-area'); const btnConf = document.getElementById('btn-confirmar-modal'); document.getElementById('modal-title').innerText = "Editar Lançamento"; btnConf.style.display = 'block'; content.innerHTML = `<label><small>DESCRIÇÃO</small></label><input type="text" id="edit-l-desc" value="${item.desc}"><label><small>VALOR</small></label><input type="number" id="edit-l-valor" value="${item.valor}"><label><small>DATA</small></label><input type="date" id="edit-l-data" value="${item.data.split('T')[0]}"><label><small>STATUS</small></label><select id="edit-l-status"><option value="pago" ${item.status==='pago'?'selected':''}>Pago</option><option value="pendente" ${item.status==='pendente'?'selected':''}>Pendente</option></select><label><small>FORMA</small></label><select id="edit-l-forma"><option value="Pix" ${item.forma==='Pix'?'selected':''}>Pix</option><option value="Dinheiro" ${item.forma==='Dinheiro'?'selected':''}>Dinheiro</option><option value="Cartão" ${item.forma==='Cartão'?'selected':''}>Cartão</option></select>`; m.style.display = 'flex'; btnConf.onclick = () => { item.desc = document.getElementById('edit-l-desc').value; item.valor = parseFloat(document.getElementById('edit-l-valor').value); item.data = document.getElementById('edit-l-data').value; item.status = document.getElementById('edit-l-status').value; item.forma = document.getElementById('edit-l-forma').value; salvar(); fecharModal(); }; }
+    function abrirEditarCliente(id) { const cli = app.clientes.find(c => c.id === id); if(!cli) return; const m = document.getElementById('modal-sys'); const content = document.getElementById('modal-content-area'); const btnConf = document.getElementById('btn-confirmar-modal'); document.getElementById('modal-title').innerText = "Editar Cliente"; btnConf.style.display = 'block'; content.innerHTML = `<label><small>NOME</small></label><input type="text" id="edit-c-nome" value="${cli.nome || ''}"><label><small>DOC</small></label><input type="text" id="edit-c-doc" value="${cli.doc || ''}"><label><small>WHATSAPP</small></label><input type="text" id="edit-c-tel" value="${cli.tel || ''}"><label><small>ENDEREÇO</small></label><input type="text" id="edit-c-end" value="${cli.end || ''}"><label><small>NASCIMENTO</small></label><input type="date" id="edit-c-nasc" value="${cli.nasc || ''}"><label><small>OBS</small></label><textarea id="edit-c-obs">${cli.obs || ''}</textarea>`; m.style.display = 'flex'; btnConf.onclick = () => { cli.nome = document.getElementById('edit-c-nome').value; cli.doc = document.getElementById('edit-c-doc').value; cli.tel = document.getElementById('edit-c-tel').value; cli.end = document.getElementById('edit-c-end').value; cli.nasc = document.getElementById('edit-c-nasc').value; cli.obs = document.getElementById('edit-c-obs').value; salvar(); fecharModal(); }; }
+    function abrirDelete(id, tipo) { document.getElementById('del-title').innerText = "ATENÇÃO!"; document.getElementById('del-text').innerText = "Apagar este item?"; document.getElementById('modal-delete').style.display = 'flex'; document.getElementById('confirm-del-btn').onclick = () => { if(tipo==='caixa') app.caixa = app.caixa.filter(i=>i.id!==id); if(tipo==='cliente') app.clientes = app.clientes.filter(i=>i.id!==id); if(tipo==='servico') app.servicos = app.servicos.filter(i=>i.id!==id); if(tipo==='produto') app.produtos = app.produtos.filter(i=>i.id!==id); if(tipo==='fechamento') app.fechamentos = app.fechamentos.filter(i=>i.id!==id); salvar(); fecharDelete(); }; }
+    function addCliente(){ const n = document.getElementById('c_nome').value; if(!n) return; app.clientes.unshift({id:Date.now(), nome: n, doc: document.getElementById('c_cpf_cnpj').value, tel: document.getElementById('c_tel').value, end: document.getElementById('c_end').value, nasc: document.getElementById('c_nasc').value, obs: document.getElementById('c_obs').value}); ['c_nome', 'c_cpf_cnpj', 'c_tel', 'c_end', 'c_nasc', 'c_obs'].forEach(id => document.getElementById(id).value = ''); salvar(); }
+    document.getElementById('cfg-emp').value = app.config.emp; document.getElementById('cfg-don').value = app.config.don; document.getElementById('cfg-res').value = app.config.res; render();
+</script>
+</body>
+</html>
